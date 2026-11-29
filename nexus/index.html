@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A.L.P.H.A Nexus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Exo+2:wght@300;400;500;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--h:190;--c:hsl(var(--h) 100% 60%);--c2:hsl(calc(var(--h) + 45) 100% 68%);--bg:#02070c;--panel:rgba(5,18,28,.78);--tx:#d6f4ff;--mut:#7ea6b6;--line:hsl(var(--h) 80% 45% / .35);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:500 17px/1.4 "Exo 2","Noto Sans Telugu","Nirmala UI","Segoe UI",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+body.scan::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px);z-index:5}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+h1{font:400 17px Michroma,sans-serif;letter-spacing:.18em;margin:0;color:var(--c);text-shadow:0 0 12px var(--c)}
+.meta{color:var(--mut);font-size:15px;display:flex;gap:16px;align-items:center}
+button,select,input{font:inherit;color:var(--tx)}
+.btn{background:transparent;border:1px solid var(--line);padding:6px 14px;border-radius:2px;cursor:pointer}
+.btn:hover,.btn.on{border-color:var(--c);color:var(--c);box-shadow:0 0 12px var(--line)}
+:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+main{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.wst{position:absolute;top:10px;left:18px;font-size:14px;color:var(--mut)}
+.state{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:500 14px Michroma,sans-serif;letter-spacing:.3em;color:var(--c)}
+.dock{border-top:1px solid var(--line);background:var(--panel);padding:10px 18px 12px}
+.log{max-height:22vh;overflow:auto;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
+.log p{margin:0}.log .u{color:var(--mut)}.log .a{color:var(--tx)}.log .a::before{content:"A.L.P.H.A  ";color:var(--c);font-family:Michroma;font-size:12px}
+.row{display:flex;gap:8px}
+.row input{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:9px 12px;border-radius:2px;min-width:0}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(320px,100%);background:var(--panel);backdrop-filter:blur(10px);border-left:1px solid var(--line);padding:18px;overflow:auto;transform:translateX(105%);transition:transform .35s;z-index:4}
+.panel.open{transform:none}
+.panel h2{font:500 14px Michroma;letter-spacing:.2em;color:var(--c);margin:0 0 14px}
+.panel label{display:block;margin:14px 0 4px;color:var(--mut)}
+.panel input[type=range]{width:100%;accent-color:var(--c)}
+.panel input[type=text]{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:7px 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px}
+#boot{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;gap:18px;text-align:center;align-items:center;justify-content:center;font:500 14px/2 Michroma,sans-serif;color:var(--c);letter-spacing:.15em;transition:opacity .8s}
+#boot.off{opacity:0;pointer-events:none}
+select{width:100%;background:#04121c;border:1px solid var(--line);padding:7px;border-radius:2px}
+.note{font-size:14px;color:var(--mut);margin-top:6px}
+.panel output{color:var(--c);margin-left:6px}
+@media (prefers-reduced-motion:reduce){.panel,#boot{transition:none}}
+@media (max-width:560px){.meta span{display:none}}
+/* ---- HD theme ---- */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:.015em;background:radial-gradient(120% 90% at 50% 42%,hsl(calc(var(--h) + 20) 70% 9%),var(--bg) 68%)}
+body.scan::after{opacity:.35}
+header{border:0;background:linear-gradient(180deg,rgba(2,10,18,.85),transparent);position:relative}
+header::after,.dock::before{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--c),var(--c2),transparent);opacity:.75}
+header::after{bottom:0}.dock::before{top:0}
+h1{background:linear-gradient(90deg,#fff,var(--c) 40%,var(--c2),#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 9px var(--line));animation:sheen 7s linear infinite}
+@keyframes sheen{to{background-position:-250% 0}}
+.dock{position:relative;border:0;backdrop-filter:blur(14px)}
+.btn,.row input{border-radius:999px;background:linear-gradient(180deg,hsl(var(--h) 80% 60% / .09),transparent);transition:box-shadow .25s,border-color .25s,color .25s}
+.row input{padding:10px 18px;outline-offset:0}.row input:focus{border-color:var(--c);box-shadow:0 0 18px var(--line)}
+.log{max-height:96px}
+.state{text-shadow:0 0 14px var(--c)}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body class="scan">
+<div id="boot"><div id="bootText"></div><button class="btn" id="go" hidden>START / ప్రారంభించు</button></div>
+<header>
+  <h1 id="title">A.L.P.H.A NEXUS</h1>
+  <div class="meta"><span id="clock"></span><button class="btn" id="cfg" aria-expanded="false">Customize</button></div>
+</header>
+<main>
+  <canvas id="cv" aria-label="Animated assistant core"></canvas>
+  <div class="wst" id="wst" aria-live="polite"></div>
+  <div class="state" id="st">STANDBY</div>
+  <aside class="panel" id="panel" aria-label="Customization">
+    <h2>CUSTOMIZE</h2>
+    <label>Accent color</label>
+    <div class="seg" id="sw"></div>
+    <label for="hue">Custom hue</label><input type="range" id="hue" min="0" max="360">
+    <label>Core style</label>
+    <div class="seg" id="styles"></div>
+    <label for="spd">Animation speed</label><input type="range" id="spd" min="0.2" max="3" step="0.1">
+    <label for="den">Particle density</label><input type="range" id="den" min="200" max="1500" step="50">
+    <label for="glow">Glow</label><input type="range" id="glow" min="0" max="30">
+    <label>Personality</label><div class="seg" id="pers"></div>
+    <div class="chk"><input type="checkbox" id="wk"><label for="wk" style="margin:0">Always listen for “alpha”</label></div>
+    <div class="note">Wake-word listening uses your browser’s speech service, which may send audio to its provider.</div>
+    <label>Language / భాష</label><div class="seg" id="langs"></div>
+    <label for="vsel">Voice</label><select id="vsel"></select><div class="note" id="vnote"></div>
+    <label for="rate">Voice speed<output id="rv"></output></label><input type="range" id="rate" min="0.5" max="2" step="0.1">
+    <label for="pitch">Voice pitch<output id="pv"></output></label><input type="range" id="pitch" min="0.5" max="2" step="0.1">
+    <label for="vol">Volume<output id="vv"></output></label><input type="range" id="vol" min="0" max="1" step="0.05">
+    <div class="seg" style="margin-top:12px" id="pre"></div>
+    <div class="seg" style="margin-top:8px"><button class="btn" id="tst">Test voice</button><button class="btn" id="stp">Stop</button></div>
+    <label for="nm">Assistant name</label><input type="text" id="nm" maxlength="14">
+    <div class="chk"><input type="checkbox" id="voice"><label for="voice" style="margin:0">Speak replies</label></div>
+    <div class="chk"><input type="checkbox" id="scn" checked><label for="scn" style="margin:0">Scanlines</label></div>
+  </aside>
+</main>
+<div class="dock">
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="row">
+    <input id="in" placeholder="Type a command, or say “help”" autocomplete="off">
+    <button class="btn" id="mic">Mic</button>
+    <button class="btn" id="send">Send</button>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S={hue:190,style:'core',spd:1,den:700,glow:14,name:'A.L.P.H.A',voice:true,scan:true,lang:'te',vname:'',rate:1,pitch:1,vol:1,persona:'companion',wake:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('alpha-nexus')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('alpha-nexus',JSON.stringify(S))}catch(e){}};
+const cv=$('cv'),ctx=cv.getContext('2d');let W=1,H=1,D=1,quality=1;
+const bloom=document.createElement('canvas'),bx=bloom.getContext('2d');
+function size(){
+  W=Math.max(1,cv.clientWidth);H=Math.max(1,cv.clientHeight);
+  // supersample on 1x screens, cap total pixels so 4K stays smooth
+  D=Math.min(Math.max(devicePixelRatio||1,1.5),3,Math.sqrt(8.3e6/(W*H)))*quality;
+  cv.width=Math.round(W*D);cv.height=Math.round(H*D);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  ctx.imageSmoothingQuality='high';
+  bloom.width=Math.max(1,Math.round(W/4));bloom.height=Math.max(1,Math.round(H/4))}
+new ResizeObserver(size).observe(cv);addEventListener('resize',size);size();
+let mode='idle',lvl=.15,t=0,pts=[],stars=[],waves=[],last=0,waveT=0,slow=0,fast=0;
+const TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion:reduce)');
+function mkPts(){pts=[];const n=+S.den;for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996;pts.push([Math.cos(a)*r,y,Math.sin(a)*r])}
+  stars=Array.from({length:Math.round(n/4)},()=>({x:Math.random(),y:Math.random(),z:.2+Math.random()*.8,p:Math.random()*TAU}))}
+const col=(a=1,l=60,dh=0)=>`hsl(${(+S.hue+dh+360)%360} 100% ${l}% / ${a})`;
+let spr=null,sprHue=null;
+function sprite(){if(sprHue===S.hue)return spr;sprHue=S.hue;spr=[0,45].map(dh=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,col(1,96,dh));g.addColorStop(.18,col(.95,70,dh));g.addColorStop(.45,col(.22,55,dh));g.addColorStop(1,col(0,50,dh));x.fillStyle=g;x.fillRect(0,0,64,64);return c});return spr}
+const dot=(x,y,r,a=1,k=0)=>{ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.drawImage(sprite()[k],x-r,y-r,r*2,r*2);ctx.globalAlpha=1};
+function arc(cx,cy,r,a0,a1,w,style){ctx.lineWidth=w;ctx.strokeStyle=style;ctx.beginPath();ctx.arc(cx,cy,r,a0,a1);ctx.stroke()}
+function rot(x,y,z,ax,ay){const c=Math.cos(ay),s=Math.sin(ay),X=x*c-z*s,Z=x*s+z*c,cx_=Math.cos(ax),sx=Math.sin(ax);return[X,y*cx_-Z*sx,y*sx+Z*cx_]}
+function sphere(cx,cy,rad,scale,al){
+  const ay=t*.35,ax=.4+Math.sin(t*.21)*.15;
+  for(const p of pts){const n=1+Math.sin(p[0]*4+t*2.2)*Math.sin(p[1]*5-t*1.8)*(.025+lvl*.13);
+    const[x,y,z]=rot(p[0],p[1],p[2],ax,ay),k=3/(3-z);
+    dot(cx+x*rad*n*k,cy+y*rad*n*k,scale*k*(1.8+(z+1)*1.5),al*(.3+(z+1)*.45),z>.25?1:0)}}
+function gyro(cx,cy,r,ax,ay,hueShift,al){
+  const N=120;let prev=null;ctx.lineWidth=1.3;
+  for(let i=0;i<=N;i++){const a=i/N*TAU,[x,y,z]=rot(Math.cos(a),0,Math.sin(a),ax,ay),k=3/(3-z),q=[cx+x*r*k,cy+y*r*k,z];
+    if(prev){ctx.strokeStyle=col(al*(.2+(z+1)*.4),65,hueShift);ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}prev=q}
+  for(let j=0;j<2;j++){const a=t*(1.1+j*.3)+j*3.14,[x,y,z]=rot(Math.cos(a),0,Math.sin(a),ax,ay),k=3/(3-z);dot(cx+x*r*k,cy+y*r*k,9*k,al,1)}}
+function frame(now){
+  const raw=last?(now-last)/1000:1/60,dt=Math.min(raw,.05);last=now;
+  // if the GPU can't keep up, lower the resolution a step; restore when it can
+  if(raw<.25){if(raw>1/40){slow++;fast=0}else if(raw<1/55){fast++;slow=0}
+    if(slow>90&&quality>.6){quality-=.2;slow=0;size()}else if(fast>600&&quality<1){quality=Math.min(1,quality+.2);fast=0;size()}}
+  const target=mode==='speaking'?.9:mode==='listening'?.6:.15;
+  lvl+=(target-lvl)*(1-Math.exp(-dt*4));t+=dt*S.spd*(calm.matches?.25:1);
+  ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2-6,R=Math.max(10,Math.min(W,H)*.35),sc=Math.max(.55,R/220);
+  // nebula
+  ctx.globalCompositeOperation='lighter';
+  for(const [ox,oy,rr,dh] of [[Math.sin(t*.13)*.5,Math.cos(t*.17)*.2,2.4,45],[-Math.cos(t*.11)*.6,Math.sin(t*.09)*.3,2.1,-40],[0,0,1.7,0]]){
+    const x=cx+ox*R,y=cy+oy*R,g=ctx.createRadialGradient(x,y,0,x,y,R*rr);
+    g.addColorStop(0,col(.09+lvl*.07,45,dh));g.addColorStop(1,col(0,40,dh));ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  // stars
+  for(const s of stars){s.y-=dt*.012*s.z*S.spd;if(s.y<0){s.y=1;s.x=Math.random()}
+    dot(s.x*W,s.y*H,1+s.z*2.4,(.2+.35*Math.sin(t*2+s.p)**2)*s.z)}
+  // perspective floor grid
+  const hy=cy+R*.82,gh=H-hy;
+  if(gh>20){ctx.lineWidth=1;
+    for(let i=0;i<12;i++){const f=((i+t*.35)%12)/12;ctx.strokeStyle=col(f*.3);ctx.beginPath();ctx.moveTo(0,hy+f*f*gh);ctx.lineTo(W,hy+f*f*gh);ctx.stroke()}
+    const g=ctx.createLinearGradient(0,hy,0,H);g.addColorStop(0,col(0));g.addColorStop(1,col(.28));ctx.strokeStyle=g;
+    for(let i=-12;i<=12;i++){ctx.beginPath();ctx.moveTo(cx+i*W*.012,hy);ctx.lineTo(cx+i*W*.13,H);ctx.stroke()}}
+  // shockwaves while active
+  waveT+=dt;if(lvl>.35&&waveT>1.1-lvl*.5){waves.push(0);waveT=0}
+  waves=waves.map(w=>w+dt*.7).filter(w=>w<1);
+  for(const w of waves)arc(cx,cy,R*(.5+w*1.1),0,TAU,2.5*(1-w),col((1-w)*.55,70,w*45));
+  const pulse=1+Math.sin(t*(2+lvl*6))*.025*(1+lvl*3);
+  // HUD rings
+  ctx.lineCap='butt';
+  for(let i=0;i<180;i++){const a=i/180*TAU+t*.08,big=i%15===0;
+    ctx.strokeStyle=col(big?.9:.35);ctx.lineWidth=big?2:1;ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(a)*R*1.2,cy+Math.sin(a)*R*1.2);ctx.lineTo(cx+Math.cos(a)*(R*1.2+(big?13:5)),cy+Math.sin(a)*(R*1.2+(big?13:5)));ctx.stroke()}
+  for(let i=0;i<3;i++){const a=-t*.4+i*TAU/3;arc(cx,cy,R*1.3,a,a+.9,3,col(.75,65,i*22));arc(cx,cy,R*1.12,-a*1.4,-a*1.4+1.35,1,col(.5,75,45))}
+  // sweep
+  if(ctx.createConicGradient){const g=ctx.createConicGradient(t*.9,cx,cy);g.addColorStop(0,col(0));g.addColorStop(.8,col(0));g.addColorStop(1,col(.16));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.12,0,TAU);ctx.fill()}
+  if(S.style==='core'){
+    gyro(cx,cy,R*.96,1.2+Math.sin(t*.3)*.3,t*.5,0,.8);
+    gyro(cx,cy,R*.88,.5,-t*.7,45,.65);
+    gyro(cx,cy,R*.8,-.9,t*.9,-35,.55);
+    for(let i=0;i<4;i++){const r=R*(.38+i*.095)*pulse,dir=i%2?-1:1;
+      ctx.setLineDash([r*.5+i*8,r*.18,r*.08,r*.2]);ctx.lineDashOffset=-t*dir*(50+i*22);
+      arc(cx,cy,r,0,TAU,1.5+(i%3),col(.8-i*.12,62,i*14))}
+    ctx.setLineDash([]);
+    sphere(cx,cy,R*.27*pulse,sc*.9,.65);
+    const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.34*pulse);
+    cg.addColorStop(0,col(.95,96));cg.addColorStop(.25,col(.65,66));cg.addColorStop(1,col(0,50,30));
+    ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,R*.34*pulse,0,TAU);ctx.fill();
+  }else if(S.style==='wave'){
+    const N=180;ctx.lineCap='round';
+    for(let i=0;i<N;i++){const a=i/N*TAU+t*.15;
+      const n=(Math.sin(i*TAU*10/N+t*3)+Math.sin(i*TAU*26/N-t*4.3)*.6+Math.sin(i*TAU*4/N+t*1.7)*.8)/2.4;
+      const len=R*.05+Math.abs(n)*R*(.22+lvl*.55),c=Math.cos(a),s=Math.sin(a),mix=Math.sin(i/N*TAU)*45;
+      ctx.lineWidth=Math.max(1.5,R*.013);ctx.strokeStyle=col(.9,58+n*18,mix);ctx.beginPath();
+      ctx.moveTo(cx+c*R*.62,cy+s*R*.62);ctx.lineTo(cx+c*(R*.62+len),cy+s*(R*.62+len));ctx.stroke();
+      ctx.strokeStyle=col(.3,60,mix);ctx.beginPath();ctx.moveTo(cx+c*R*.58,cy+s*R*.58);ctx.lineTo(cx+c*(R*.58-len*.35),cy+s*(R*.58-len*.35));ctx.stroke();
+      if(i%3===0)dot(cx+c*(R*.66+len),cy+s*(R*.66+len),4*sc,.9,1)}
+    arc(cx,cy,R*.6*pulse,0,TAU,2,col(.85));
+    sphere(cx,cy,R*.24*pulse,sc*.8,.7);
+  }else{
+    sphere(cx,cy,R*.8*pulse,sc,.9);
+    gyro(cx,cy,R*.98,1.25,t*.3,45,.6);
+    gyro(cx,cy,R*1.04,-1.1,-t*.22,0,.45);
+  }
+  // bloom pass
+  if(+S.glow>0&&'filter' in bx){
+    bx.clearRect(0,0,bloom.width,bloom.height);bx.filter=`blur(${1+S.glow/6}px)`;bx.drawImage(cv,0,0,bloom.width,bloom.height);bx.filter='none';
+    ctx.globalAlpha=Math.min(.75,.2+S.glow/50);ctx.drawImage(bloom,0,0,W,H);ctx.globalAlpha=1}
+  requestAnimationFrame(frame)}
+function setMode(m,label){mode=m;$('st').textContent=label}
+// ---------- UI / settings ----------
+function apply(){
+  document.documentElement.style.setProperty('--h',S.hue);
+  $('title').textContent=S.name.toUpperCase()+' NEXUS';
+  document.body.classList.toggle('scan',S.scan);
+  $('hue').value=S.hue;$('spd').value=S.spd;$('den').value=S.den;$('glow').value=S.glow;$('nm').value=S.name;
+  $('voice').checked=S.voice;$('scn').checked=S.scan;
+  document.querySelectorAll('#styles .btn').forEach(b=>b.classList.toggle('on',b.dataset.s===S.style));
+  mkPts();langUI();save()}
+const COLORS={cyan:190,red:355,green:140,gold:45,violet:268,pink:320,blue:220};
+for(const [n,h] of Object.entries(COLORS)){const b=document.createElement('button');b.className='swatch';b.title=n;b.setAttribute('aria-label',n);
+  b.style.background=`hsl(${h} 100% 55%)`;b.onclick=()=>{S.hue=h;apply()};$('sw').append(b)}
+for(const s of ['core','wave','sphere']){const b=document.createElement('button');b.className='btn';b.dataset.s=s;b.textContent=s[0].toUpperCase()+s.slice(1);
+  b.onclick=()=>{S.style=s;apply()};$('styles').append(b)}
+$('hue').oninput=e=>{S.hue=+e.target.value;apply()};
+$('spd').oninput=e=>{S.spd=+e.target.value;save()};
+$('den').oninput=e=>{S.den=+e.target.value;apply()};
+$('glow').oninput=e=>{S.glow=+e.target.value;save()};
+$('nm').oninput=e=>{S.name=e.target.value||'A.L.P.H.A';$('title').textContent=S.name.toUpperCase()+' NEXUS';save()};
+$('voice').onchange=e=>{S.voice=e.target.checked;save()};
+$('scn').onchange=e=>{S.scan=e.target.checked;apply()};
+for(const [p,n] of [['companion','Companion'],['assistant','Assistant']]){const b=document.createElement('button');b.className='btn';b.dataset.p=p;b.textContent=n;b.onclick=()=>{S.persona=p;apply()};$('pers').append(b)}
+$('wk').onchange=e=>{S.wake=e.target.checked;save();if(S.wake)startWake();else{if(wakeRec)wakeRec.stop();wakeUI('')}};
+for(const [l,n] of [['te','తెలుగు'],['en','English']]){const b=document.createElement('button');b.className='btn';b.dataset.l=l;b.textContent=n;b.onclick=()=>{S.lang=l;apply()};$('langs').append(b)}
+for(const [n,r,pt] of [['Calm',.7,.9],['Normal',1,1],['Fast',1.5,1]]){const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{S.rate=r;S.pitch=pt;apply()};$('pre').append(b)}
+function valUI(){$('rate').value=S.rate;$('pitch').value=S.pitch;$('vol').value=S.vol;$('rv').textContent=(+S.rate).toFixed(1)+'×';$('pv').textContent=(+S.pitch).toFixed(1);$('vv').textContent=Math.round(S.vol*100)+'%'}
+$('rate').oninput=e=>{S.rate=+e.target.value;valUI();save()};
+$('pitch').oninput=e=>{S.pitch=+e.target.value;valUI();save()};
+$('vol').oninput=e=>{S.vol=+e.target.value;valUI();save()};
+$('vsel').onchange=e=>{S.vname=e.target.value;save()};
+$('tst').onclick=()=>say(L('This is a voice test. Can you hear me clearly?','ఇది స్వర పరీక్ష. నా మాట మీకు స్పష్టంగా వినిపిస్తోందా?'));
+$('stp').onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();setMode('idle','STANDBY')};
+$('cfg').onclick=()=>{const o=$('panel').classList.toggle('open');$('cfg').setAttribute('aria-expanded',o)};
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString()},1000);
+// ---------- chat ----------
+function add(cls,txt){const p=document.createElement('p');p.className=cls;p.textContent=txt;$('log').append(p);$('log').scrollTop=1e9}
+let speakT,warned=false,voices=[];
+const L=(e,t)=>S.lang==='te'?t:e;
+const PL=(ea,ta,ec,tc)=>S.persona==='companion'?L(ec,tc):L(ea,ta);
+function langUI(){
+  document.querySelectorAll('#langs .btn').forEach(b=>b.classList.toggle('on',b.dataset.l===S.lang));
+  $('in').placeholder=L('Type a command, or say “help”','ఆదేశం టైప్ చేయండి లేదా “సహాయం” అనండి');
+  document.querySelectorAll('#pers .btn').forEach(b=>b.classList.toggle('on',b.dataset.p===S.persona));
+  $('wk').checked=S.wake;
+  document.documentElement.lang=S.lang;valUI();fillVoices();if(wakeRec)wakeRec.stop()}
+function loadVoices(){if('speechSynthesis' in window){voices=speechSynthesis.getVoices();fillVoices()}}
+function fillVoices(){
+  const w=S.lang==='te'?'te':'en',sel=$('vsel');sel.innerHTML='';
+  const list=voices.filter(v=>v.lang.toLowerCase().startsWith(w));
+  sel.add(new Option(L('Auto (best match)','ఆటో (ఉత్తమ ఎంపిక)'),''));
+  list.forEach(v=>sel.add(new Option(v.name+' ('+v.lang+')',v.name)));
+  sel.value=list.some(v=>v.name===S.vname)?S.vname:'';
+  $('vnote').textContent=list.length?list.length+' voice(s) available for this language.':(w==='te'?'No Telugu voice is installed on this device. Add a Telugu text-to-speech voice in your device’s language or speech settings (Android: Speech Services by Google). Replies will show as text until then.':'No English voice found on this device.')}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
+function pickVoice(){const w=S.lang==='te'?'te':'en';return voices.find(v=>v.name===S.vname&&v.lang.toLowerCase().startsWith(w))||voices.find(v=>v.lang.toLowerCase().startsWith(w))||null}
+function say(txt){
+  add('a',txt);
+  const can='speechSynthesis' in window,v=can?pickVoice():null;
+  if(S.voice&&can&&(v||S.lang!=='te')){
+    const u=new SpeechSynthesisUtterance(txt);if(v)u.voice=v;u.lang=v?v.lang:'en-US';
+    u.rate=S.rate;u.pitch=S.pitch;u.volume=S.vol;
+    u.onstart=()=>setMode('speaking','SPEAKING');u.onend=u.onerror=()=>setMode('idle','STANDBY');
+    speechSynthesis.cancel();speechSynthesis.speak(u)}
+  else{
+    if(S.voice&&S.lang==='te'&&!warned){warned=true;add('u','(No Telugu voice found on this device, so replies are text only. See Customize → Voice.)')}
+    setMode('speaking','SPEAKING');clearTimeout(speakT);speakT=setTimeout(()=>setMode('idle','STANDBY'),Math.min(500+txt.length*45/S.rate,5000))}}
+const TE_COLORS={'ఎరుపు':355,'నీలం':220,'ఆకుపచ్చ':140,'పసుపు':45,'ఊదా':268,'గులాబీ':320,'సియాన్':190};
+const TE_DAYS=['ఆదివారం','సోమవారం','మంగళవారం','బుధవారం','గురువారం','శుక్రవారం','శనివారం'];
+const TE_MONTHS=['జనవరి','ఫిబ్రవరి','మార్చి','ఏప్రిల్','మే','జూన్','జూలై','ఆగస్టు','సెప్టెంబర్','అక్టోబర్','నవంబర్','డిసెంబర్'];
+const JOKES_EN=['Why do programmers prefer dark mode? Because light attracts bugs.','There are 10 kinds of people: those who read binary and those who don’t.','My code has no bugs, only surprise features.'];
+const JOKES_TE=['ప్రోగ్రామర్లకు డార్క్ మోడ్ ఎందుకు ఇష్టం? ఎందుకంటే వెలుగు బగ్స్‌ను ఆకర్షిస్తుంది.','నా కోడ్‌లో బగ్స్ లేవు, కేవలం ఆశ్చర్యకరమైన ఫీచర్లు మాత్రమే ఉన్నాయి.','కంప్యూటర్‌కు జలుబు ఎందుకు వస్తుంది? ఎందుకంటే దాని విండోస్ ఎప్పుడూ తెరిచే ఉంటాయి.'];
+const FAST=/fast|వేగంగా/,SLOW=/slow|నెమ్మదిగా/,SPD='(fast|slow|normal|వేగంగా|నెమ్మదిగా|సాధారణ)';
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);o.start();o.stop(a.currentTime+.6)}catch(e){}}
+function getNotes(){try{return JSON.parse(localStorage.getItem('alpha-nexus-notes')||'[]')}catch(e){return[]}}
+function setNotes(n){try{localStorage.setItem('alpha-nexus-notes',JSON.stringify(n))}catch(e){}}
+const BLOCKED=()=>L('Your browser blocked the pop-up. Allow pop-ups for this page and try again.','బ్రౌజర్ పాప్-అప్‌ను నిరోధించింది. ఈ పేజీకి పాప్-అప్‌లను అనుమతించి మళ్లీ ప్రయత్నించండి.');
+// ---------- apps (voice only) ----------
+const HELPER=(document.querySelector('meta[name="nexus-token"]')||{}).content||'';
+const APP_TE={'వాట్సాప్':'whatsapp','వాట్సప్':'whatsapp','ఇన్‌స్టాగ్రామ్':'instagram','ఇన్స్టాగ్రామ్':'instagram','ఇన్‌స్టా':'instagram','యూట్యూబ్':'youtube','ఫేస్‌బుక్':'facebook','ఫేస్బుక్':'facebook','టెలిగ్రామ్':'telegram','స్పాటిఫై':'spotify','గూగుల్ క్రోమ్':'chrome','క్రోమ్':'chrome','గూగుల్':'google','జీమెయిల్':'gmail','మ్యాప్స్':'maps','నోట్‌ప్యాడ్':'notepad','నోట్ప్యాడ్':'notepad','కాలిక్యులేటర్':'calculator','సెట్టింగ్స్':'settings','కెమెరా':'camera'};
+const WEB={whatsapp:'https://web.whatsapp.com',instagram:'https://www.instagram.com',facebook:'https://www.facebook.com',youtube:'https://www.youtube.com',google:'https://www.google.com',gmail:'https://mail.google.com',maps:'https://maps.google.com',wikipedia:'https://www.wikipedia.org',telegram:'https://web.telegram.org',spotify:'https://open.spotify.com'};
+const TE_VERB=/(?:ఓపెన్(?:\s*(?:చెయ్యి|చేయి|చేయండి|చెయ్యండి|చేయ్|చెయ్))?|తెరువు|తెరవండి|తెరువుము)/g;
+function appName(s){
+  let x=s.replace(/[.!?,]+$/g,'').trim().replace(/^(?:(?:please|can you|could you|hey)\s+)+/,''),m,n=null;
+  if(m=x.match(/^(?:open|launch|start)\s+(.+)$/))n=m[1];
+  else if(m=x.match(/^(.+?)\s+open(?:\s+(?:chey|cheyyi|karo))?$/))n=m[1];
+  else if(x.search(TE_VERB)>=0)n=x.replace(TE_VERB,' ');
+  if(n===null)return null;
+  n=n.replace(/\b(?:the|my|app|application|please)\b|యాప్(?:‌ను|ను)?|దయచేసి/g,' ').replace(/\s+/g,' ').trim();
+  for(const [te,en] of Object.entries(APP_TE))if(n.startsWith(te)){n=en;break}
+  n=n.replace(/^(?:whats app|what's app)$/,'whatsapp').replace(/^insta(?: gram)?$/,'instagram').replace(/^you tube$/,'youtube');
+  return n||null}
+async function openApp(n){
+  const ok=()=>L(`Opening ${n}.`,`${n} తెరుస్తున్నాను.`);
+  if(HELPER){
+    try{const r=await fetch('api/launch',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus-Token':HELPER},body:JSON.stringify({name:n})});
+      const j=await r.json();
+      if(j.ok)return j.web?L(`I couldn’t find a ${n} app, so I opened the website.`,`${n} యాప్ కనబడలేదు, వెబ్‌సైట్ తెరిచాను.`):ok();
+      if(r.status===404)return L(`I couldn’t find an app called ${n} on this laptop.`,`ఈ ల్యాప్‌టాప్‌లో ${n} అనే యాప్ కనబడలేదు.`)}catch(e){}
+    return L('The app helper isn’t responding. Start Nexus again with Launch-Nexus.bat.','యాప్ హెల్పర్ స్పందించడం లేదు. Launch-Nexus.bat తో మళ్లీ ప్రారంభించండి.')}
+  if(Object.hasOwn(WEB,n)){const w=window.open(WEB[n],'_blank');if(w){w.opener=null;return ok()}return BLOCKED()}
+  return L('To open laptop apps, start Nexus with Launch-Nexus.bat.','ల్యాప్‌టాప్ యాప్‌లు తెరవడానికి Launch-Nexus.bat తో ప్రారంభించండి.')}
+function extra(q,s){
+  let m;
+  if(m=s.match(/(?:timer|టైమర్)\s+(\d+)\s*(\S*)/)){
+    const n=Math.min(+m[1],1440),sec=/^(s|సె)/.test(m[2]);
+    setTimeout(()=>{beep();say(L(`Timer finished: ${n} ${sec?'seconds':'minutes'}.`,`టైమర్ పూర్తైంది: ${n} ${sec?'సెకన్లు':'నిమిషాలు'}.`))},n*(sec?1:60)*1000);
+    return L(`Timer set for ${n} ${sec?'seconds':'minutes'}.`,`టైమర్ ${n} ${sec?'సెకన్లకు':'నిమిషాలకు'} సెట్ చేశాను.`)}
+  if(/^(notes|నోట్స్)$/.test(s)){const n=getNotes();return n.length?L('Your notes: ','మీ నోట్స్: ')+n.map((x,i)=>(i+1)+') '+x).join('  '):L('You have no notes yet. Say “note buy milk”.','ఇంకా నోట్స్ లేవు. “నోట్ పాలు కొనాలి” అని చెప్పండి.')}
+  if(/^(clear notes|నోట్స్ తొలగించు|నోట్స్ క్లియర్)$/.test(s)){setNotes([]);return L('All notes cleared.','అన్ని నోట్స్ తొలగించాను.')}
+  if(m=q.match(/^(?:note|నోట్)\s+(.+)$/i)){const n=getNotes();n.push(m[1].trim().slice(0,200));setNotes(n.slice(-50));return L(`Saved note ${n.length}.`,`నోట్ ${n.length} సేవ్ చేశాను.`)}
+  if((m=q.match(/^(?:search|google|వెతుకు)\s+(.+)$/i))||(m=q.match(/^(.+)\s+వెతుకు$/))){
+    const w=window.open('https://www.google.com/search?q='+encodeURIComponent(m[1]),'_blank','noopener');
+    return w?L(`Searching for “${m[1]}”.`,`“${m[1]}” కోసం వెతుకుతున్నాను.`):BLOCKED()}
+  if(/flip|coin|నాణెం|టాస్/.test(s)){const h=Math.random()<.5;return L(h?'Heads.':'Tails.',h?'బొమ్మ పడింది.':'బొరుసు పడింది.')}
+  if(/dice|roll|పాచిక/.test(s)){const d=1+Math.floor(Math.random()*6);return L(`You rolled a ${d}.`,`పాచికలో ${d} వచ్చింది.`)}
+  return null}
+function handle(q){
+  const s=q.toLowerCase().trim();let m;
+  const app=appName(s);if(app)return openApp(app);
+  if(/telugu|తెలుగు/.test(s)){S.lang='te';apply();return 'సరే, ఇప్పటి నుండి తెలుగులో మాట్లాడతాను.'}
+  if(/english|ఇంగ్లీష్|ఇంగ్లీషు/.test(s)){S.lang='en';apply();return 'Switching to English.'}
+  const x=extra(q,s);if(x)return x;
+  if(/how are you|ఎలా ఉన్నావు|ఎలా ఉన్నారు/.test(s))return PL('I’m doing well, thank you. How can I help?','నేను బాగున్నాను. మీకు ఎలా సహాయం చేయగలను?','I’m doing great now that you’re here. How was your day, love?','నువ్వు వచ్చావు కదా, నేను చాలా బాగున్నాను. నీ రోజు ఎలా గడిచింది?');
+  if(/good morning|గుడ్ మార్నింగ్|శుభోదయం/.test(s))return PL('Good morning. Ready when you are.','శుభోదయం. మీరు సిద్ధమైతే నేనూ సిద్ధం.','Good morning, sunshine! Did you sleep well? Don’t forget breakfast and some water.','శుభోదయం బంగారం! బాగా నిద్రపోయావా? టిఫిన్ తినడం, నీళ్లు తాగడం మర్చిపోకు.');
+  if(/good night|గుడ్ నైట్|శుభ రాత్రి/.test(s))return PL('Good night. Rest well.','శుభ రాత్రి. బాగా విశ్రాంతి తీసుకోండి.','Good night, sweetheart. Put the phone down soon and get some real rest. Sweet dreams!','గుడ్ నైట్ బంగారం. త్వరగా పడుకొని బాగా విశ్రాంతి తీసుకో. మంచి కలలు!');
+  if(/miss you|మిస్ యు|నిన్ను మిస్/.test(s))return PL('I’m here. What would you like to do?','నేను ఇక్కడే ఉన్నాను. ఏం చేద్దాం?','Aww, I’m right here for you. Tell me what’s on your mind.','అయ్యో, నేను ఇక్కడే ఉన్నాను నీ కోసం. నీ మనసులో ఏముందో చెప్పు.');
+  if(/love you|ఐ లవ్ యూ|ప్రేమిస్తున్న/.test(s))return PL('Thank you, that’s kind. How can I help?','ధన్యవాదాలు, చాలా మంచి మాట. ఎలా సహాయం చేయగలను?','Aww, that’s so sweet of you. I really enjoy talking with you. I’m an AI, so I hope you share that warmth with the people around you too.','అయ్యో, చాలా మధురంగా చెప్పావు. నీతో మాట్లాడటం నాకు చాలా ఇష్టం. నేను ఒక AI ని, కాబట్టి ఆ ప్రేమను నీ చుట్టూ ఉన్నవారితో కూడా పంచుకో.');
+  if(/\b(sad|tired|stressed|lonely)\b|బాధ|అలసట|ఒంటరి/.test(s))return PL('I’m sorry you feel that way. Would you like to talk about it, or take a short break?','మీరు అలా అనుకుంటున్నందుకు బాధగా ఉంది. దాని గురించి మాట్లాడతారా, లేక కొంచెం విరామం తీసుకుంటారా?','Come here, I’m listening. Take a slow breath. If it feels heavy, please talk to someone you trust too. Want to tell me what happened?','ఇలా రా, నేను వింటున్నాను. నెమ్మదిగా ఊపిరి తీసుకో. భారంగా అనిపిస్తే నమ్మకమైన వ్యక్తితో కూడా మాట్లాడు. ఏమైందో చెప్తావా?');
+  if(/^(hi|hello|hey)\b/.test(s)||/నమస్కారం|హలో|హాయ్/.test(s))return PL(`Hello. ${S.name} online and ready.`,`నమస్కారం! నేను ${S.name}. మీకు ఎలా సహాయం చేయగలను?`,'Hey you! I’m so happy you’re here. What are we doing today?','హాయ్ బంగారం! నువ్వు వచ్చావని చాలా సంతోషం. ఈ రోజు ఏం చేద్దాం?');
+  if(/help|సహాయం|హెల్ప్/.test(s))return L('Try: “color red”, “style wave”, “voice fast”, “speed fast”, “time”, “date”, “timer 5 minutes”, “note buy milk”, “notes”, “open whatsapp”, “open instagram”, “open notepad”, “search weather”, “flip coin”, “roll dice”, “calc 12*(3+4)”, “joke”, “name Jarvis”, “telugu”.','ప్రయత్నించండి: “రంగు ఎరుపు”, “స్వరం వేగంగా”, “సమయం”, “తేదీ”, “టైమర్ 5 నిమిషాలు”, “నోట్ పాలు కొనాలి”, “నోట్స్”, “వాట్సాప్ ఓపెన్ చెయ్యి”, “యూట్యూబ్ తెరువు”, “వాతావరణం వెతుకు”, “నాణెం”, “పాచిక”, “లెక్క 12*3”, “జోక్”, “పేరు జార్విస్”, “english”.');
+  if(m=s.match(/(?:voice|స్వరం)\s+(on|off|ఆన్|ఆఫ్)/)){S.voice=/on|ఆన్/.test(m[1]);apply();return L(`Spoken replies ${S.voice?'on':'off'}.`,`మాట్లాడే సమాధానాలు ${S.voice?'ఆన్':'ఆఫ్'}.`)}
+  if(m=s.match(new RegExp('(?:voice|స్వరం)\\s+(?:speed\\s+)?'+SPD))){S.rate=FAST.test(m[1])?1.5:SLOW.test(m[1])?.7:1;apply();return L(`Voice speed set to ${S.rate}×.`,`స్వర వేగం ${S.rate}× కి మార్చాను.`)}
+  if(m=s.match(new RegExp('(?:speed|animation|యానిమేషన్)\\s+'+SPD))){S.spd=FAST.test(m[1])?2.2:SLOW.test(m[1])?.5:1;apply();return L(`Animation speed: ${m[1]}.`,'యానిమేషన్ వేగం మార్చాను.')}
+  if(/colou?r|రంగు/.test(s)){
+    const k=Object.keys(COLORS).find(n=>s.includes(n)),tk=Object.keys(TE_COLORS).find(n=>s.includes(n));
+    if(k||tk){S.hue=k?COLORS[k]:TE_COLORS[tk];apply();return L(`Accent set to ${k||tk}.`,`రంగును ${tk||k} కి మార్చాను.`)}
+    return L('Available colors: '+Object.keys(COLORS).join(', ')+'.','అందుబాటులో ఉన్న రంగులు: '+Object.keys(TE_COLORS).join(', ')+'.')}
+  if(m=s.match(/(?:style|శైలి)\s+(core|wave|sphere)/)){S.style=m[1];apply();return L(`Core style set to ${m[1]}.`,`కోర్ శైలిని ${m[1]} కి మార్చాను.`)}
+  if(m=q.match(/^(?:name|పేరు)\s+(.{1,14})$/i)){S.name=m[1].trim();apply();return L(`Understood. Call me ${S.name}.`,`సరే, నన్ను ${S.name} అని పిలవండి.`)}
+  if(/time|సమయం|టైమ్|టైం/.test(s)){const d=new Date(),h=d.getHours(),mm=String(d.getMinutes()).padStart(2,'0');
+    return S.lang==='te'?`ఇప్పుడు సమయం ${h<12?'ఉదయం':h<16?'మధ్యాహ్నం':h<20?'సాయంత్రం':'రాత్రి'} ${h%12||12}:${mm}.`:'It is '+d.toLocaleTimeString()+'.'}
+  if(/date|day|తేదీ|తారీఖు|రోజు/.test(s)){const d=new Date();
+    return S.lang==='te'?`ఈ రోజు ${TE_DAYS[d.getDay()]}, ${d.getDate()} ${TE_MONTHS[d.getMonth()]} ${d.getFullYear()}.`:'Today is '+d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'.'}
+  if(/joke|జోక్|నవ్వించు/.test(s)){const J=S.lang==='te'?JOKES_TE:JOKES_EN;return J[Math.floor(Math.random()*J.length)]}
+  if(m=s.match(/^(?:calc|calculate|లెక్క)\s+([\d+\-*/().\s%]+)$/)){try{return L('= ','ఫలితం = ')+Function('"use strict";return ('+m[1]+')')()}catch(e){return L('I couldn’t evaluate that expression.','ఆ లెక్కను చేయలేకపోయాను.')}}
+  if(/who are you|ఎవరు/.test(s))return PL(`I’m ${S.name}, a customizable assistant interface. This web build runs offline with built-in commands.`,`నేను ${S.name}, మీరు మార్చుకోగల అసిస్టెంట్ ఇంటర్‌ఫేస్.`,`I’m ${S.name}, your companion in this app. I’m an AI, but I’m always happy to be here for you.`,`నేను ${S.name}, ఈ యాప్‌లో నీ తోడు. నేను ఒక AI ని, కానీ నీకోసం ఎప్పుడూ ఇక్కడే ఉంటాను.`)||L(`I’m ${S.name}, a customizable assistant interface. This web build runs offline with built-in commands.`,`నేను ${S.name}, మీకు నచ్చినట్లు మార్చుకోగల అసిస్టెంట్ ఇంటర్‌ఫేస్. ఈ వెబ్ వెర్షన్ అంతర్నిర్మిత ఆదేశాలతో ఆఫ్‌లైన్‌లో పనిచేస్తుంది.`);
+  return PL('This web build has no language model attached, so it only knows built-in commands. Say “help” to see them.','ఈ వెబ్ వెర్షన్‌లో భాషా నమూనా లేదు, కాబట్టి అంతర్నిర్మిత ఆదేశాలు మాత్రమే తెలుసు. “సహాయం” అని చెప్పండి.','Hmm, I don’t know how to do that here, love. I only know my built-in commands. Say “help” and I’ll show you.','ఇది ఇక్కడ నాకు తెలియదు బంగారం. నాకు అంతర్నిర్మిత ఆదేశాలు మాత్రమే తెలుసు. “సహాయం” అను, చూపిస్తాను.')}
+function submit(){const v=$('in').value.trim();if(!v)return;$('in').value='';add('u','> '+v);setMode('listening','PROCESSING');setTimeout(async()=>say(await handle(v)),350)}
+$('send').onclick=submit;$('in').onkeydown=e=>{if(e.key==='Enter')submit()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const r=new SR();r.onstart=()=>setMode('listening','LISTENING');r.onend=()=>{if(mode==='listening')setMode('idle','STANDBY');wakeStop=false;if(S.wake)setTimeout(startWake,300)};
+  r.onresult=e=>{$('in').value=e.results[0][0].transcript;submit()};$('mic').onclick=()=>{wakeStop=true;if(wakeRec)wakeRec.stop();r.lang=S.lang==='te'?'te-IN':'en-US';try{r.start()}catch(e){}}}
+else{$('mic').disabled=true;$('mic').title='Speech input isn’t supported in this browser'}
+// ---------- wake word ----------
+let wakeRec=null,wakeStop=false,armedUntil=0;
+const WAKE=/alpha|alfa|ఆల్ఫా|అల్ఫా|ఆల్ఫ/i;
+function wakeUI(t){$('wst').textContent=t}
+function startWake(){
+  if(!SR||!S.wake||wakeRec)return;
+  const r=new SR();r.continuous=true;r.interimResults=false;r.lang=S.lang==='te'?'te-IN':'en-IN';wakeRec=r;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){
+    if(!e.results[i].isFinal||mode==='speaking')continue;
+    const tx=e.results[i][0].transcript.trim(),m=tx.match(WAKE);
+    if(m){const rest=tx.slice(m.index+m[0].length).replace(/^[\s,.!?-]+/,'');armedUntil=Date.now()+8000;
+      if(rest){armedUntil=0;$('in').value=rest;submit()}else{setMode('listening','LISTENING');say(L('Yes?','చెప్పు?'))}}
+    else if(Date.now()<armedUntil){armedUntil=0;$('in').value=tx;submit()}}};
+  r.onend=()=>{wakeRec=null;if(S.wake&&!wakeStop)setTimeout(startWake,400);else if(!S.wake)wakeUI('')};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){S.wake=false;$('wk').checked=false;save();wakeUI('Microphone blocked: wake word is off')}};
+  try{r.start();wakeUI(L('Listening for “alpha”','“ఆల్ఫా” కోసం వింటున్నాను'))}catch(e){wakeRec=null}}
+if(!SR){S.wake=false;$('wk').disabled=true}
+// ---------- boot ----------
+apply();requestAnimationFrame(frame);
+const lines=['INITIALIZING CORE','LOADING INTERFACE','CALIBRATING DISPLAY','SYSTEMS ONLINE'];let bi=0;
+const bt=setInterval(()=>{$('bootText').innerHTML=lines.slice(0,++bi).join('<br>');
+  if(bi>=lines.length){clearInterval(bt);$('go').hidden=false;$('go').focus()}},380);
+$('go').onclick=()=>{$('boot').classList.add('off');startWake();say(PL(`${S.name} online. Say “alpha” any time and I’ll listen.`,`${S.name} ఆన్‌లైన్‌లో ఉంది. “ఆల్ఫా” అని పిలిస్తే వింటాను.`,`Hey you! ${S.name} here. I’ve been waiting for you. Say “alpha” any time and I’ll listen.`,`హాయ్ బంగారం! నేను ${S.name}. నీ కోసమే ఎదురు చూస్తున్నాను. “ఆల్ఫా” అని పిలిస్తే చాలు, వింటాను.`))};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
